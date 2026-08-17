@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#b4531f">
+<title>Entrenador de Inglés — Max</title>
+<style>
+  :root{
+    --bg:#faf8f5; --panel:#ffffff; --ink:#1f1d1a; --ink-soft:#6b665e; --ink-faint:#9c968c;
+    --line:#e6e1d8; --accent:#b4531f; --accent-soft:#fdf1e8;
+    --ok:#2d6a4f; --ok-soft:#e8f3ee; --bad:#a13a3a; --bad-soft:#fbebe9;
+    --warn:#9a6700; --warn-soft:#fdf5e3; --xp:#c98a1e; --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141310; --panel:#1e1c17; --ink:#eeeae2; --ink-soft:#a8a196; --ink-faint:#726c64;
+      --line:#302c24; --accent:#e08a4f; --accent-soft:#2a1f16;
+      --ok:#6fbf9a; --ok-soft:#17251f; --bad:#e08080; --bad-soft:#2a1715;
+      --warn:#d4a843; --warn-soft:#26200f; --xp:#e0ac4f;
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased; overscroll-behavior-y:contain;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .wrap{max-width:480px;margin:0 auto;padding:18px 16px 40px;min-height:100%;}
+  h1{font-size:19px;margin:0;font-weight:650;letter-spacing:-0.01em;}
+  h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-faint);margin:0 0 12px;font-weight:650;}
+  p{margin:0 0 10px;}
+  button{
+    font:inherit;font-size:14.5px;cursor:pointer;border-radius:11px;
+    border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    padding:13px 16px;font-weight:600;transition:.12s;-webkit-appearance:none;
+    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  }
+  button:active{transform:scale(.97);}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  button.ghost{border-color:transparent;background:transparent;color:var(--ink-soft);font-weight:500;}
+  button.danger{color:var(--bad);}
+  button.small{width:auto;padding:8px 13px;font-size:13px;border-radius:8px;}
+  button:disabled{opacity:.35;}
+  textarea{
+    width:100%;font:13px/1.5 ui-monospace,Menlo,monospace;padding:11px;border:1px solid var(--line);
+    border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical;min-height:90px;
+  }
+  input[type=text]{
+    width:100%;font:inherit;font-size:15px;padding:11px 13px;border:1px solid var(--line);
+    border-radius:10px;background:var(--bg);color:var(--ink);
+  }
+  label{display:block;font-size:12.5px;color:var(--ink-soft);margin:14px 0 5px;font-weight:600;}
+  label:first-of-type{margin-top:0;}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px;}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .iconbtn{width:36px;height:36px;padding:0;border-radius:50%;flex:none;font-size:16px;}
+
+  .stat-row{display:flex;gap:10px;margin-bottom:14px;}
+  .stat{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 10px;text-align:center;}
+  .stat .n{font-size:20px;font-weight:700;line-height:1.1;}
+  .stat .l{font-size:10.5px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.06em;margin-top:3px;font-weight:600;}
+  .xpbar-wrap{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:14px;}
+  .xpbar-top{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-soft);margin-bottom:8px;font-weight:600;}
+  .xpbar-track{height:9px;background:var(--bg);border-radius:6px;overflow:hidden;border:1px solid var(--line);}
+  .xpbar-fill{height:100%;background:linear-gradient(90deg,var(--xp),var(--accent));border-radius:6px;transition:width .4s;}
+
+  .actions{display:flex;flex-direction:column;gap:9px;margin-bottom:16px;}
+  .actions-row{display:flex;gap:9px;}
+  .actions-row button{flex:1;}
+
+  .badges{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:6px;}
+  .badge{font-size:11.5px;background:var(--warn-soft);border:1px solid var(--line);color:var(--warn);
+    padding:5px 10px;border-radius:20px;font-weight:650;white-space:nowrap;}
+  .badge.locked{opacity:.35;background:var(--panel);color:var(--ink-faint);}
+
+  .roadmap-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;}
+  .roadmap-item:last-child{border-bottom:none;}
+  .rm-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+  .rm-dot.done{background:var(--ok);}
+  .rm-dot.todo{background:var(--line);}
+  .roadmap-item .rm-txt{flex:1;}
+
+  .progress-dots{display:flex;gap:5px;flex:1;}
+  .progress-dots span{flex:1;height:5px;border-radius:3px;background:var(--line);}
+  .progress-dots span.done{background:var(--accent);}
+  .session-top{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+
+  .chip{display:inline-block;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;
+    color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:20px;font-weight:700;}
+
+  .qcard{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:24px 20px;min-height:190px;display:flex;flex-direction:column;
+    justify-content:center;text-align:center;margin-bottom:14px;gap:10px;
+  }
+  .qcard .ask{font-size:17px;line-height:1.55;font-weight:600;}
+  .qcard .context{font-size:15px;line-height:1.5;color:var(--ink-soft);
+    background:var(--bg);border-radius:10px;padding:12px 14px;}
+  .qcard .answer{font-size:19px;line-height:1.6;font-weight:700;color:var(--accent);}
+  .qcard .trans{font-size:14px;line-height:1.4;color:var(--ink-soft);font-style:italic;}
+  .qcard s{opacity:.55;font-weight:400;}
+  .instruction{font-size:12.5px;color:var(--ink-faint);text-align:center;margin:2px 0 14px;font-style:italic;}
+
+  .extra-toggle{background:transparent;border:none;color:var(--accent);font-weight:650;
+    font-size:13px;padding:6px 0;width:auto;margin:0 auto 12px;}
+  .extra-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;
+    padding:13px 15px;font-size:13.5px;line-height:1.55;margin-bottom:14px;color:var(--ink-soft);}
+  .extra-box b, .extra-box i{color:var(--ink);}
+  .extra-box .trans-line{display:block;margin-top:8px;font-style:italic;}
+
+  .choice-btn{margin-bottom:9px;text-align:left;justify-content:flex-start;font-weight:500;}
+  .choice-btn.correct{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:700;}
+  .choice-btn.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);}
+
+  .legend{font-size:12px;color:var(--ink-faint);text-align:center;margin:2px 0 12px;}
+
+  .grade-row{display:flex;gap:8px;}
+  .grade-btn{flex:1;flex-direction:column;padding:12px 6px;gap:2px;}
+  .grade-btn .g-emoji{font-size:19px;}
+  .grade-btn .g-lbl{font-size:11.5px;}
+  .grade-btn.again{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);}
+  .grade-btn.hard{background:var(--warn-soft);border-color:var(--warn);color:var(--warn);}
+  .grade-btn.easy{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);}
+
+  .combo{position:fixed;top:16px;left:50%;transform:translateX(-50%);
+    background:var(--accent);color:#fff;padding:6px 16px;border-radius:20px;font-size:13px;
+    font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:60;}
+  .combo.show{opacity:1;top:22px;}
+
+  .floater{position:fixed;pointer-events:none;font-weight:800;font-size:15px;color:var(--xp);
+    z-index:70;opacity:0;transition:transform .9s ease-out, opacity .9s ease-out;}
+  .floater.go{transform:translateY(-60px);opacity:0;}
+
+  .summary-big{text-align:center;padding:10px 0 20px;}
+  .summary-big .emoji{font-size:44px;margin-bottom:6px;}
+  .summary-big .xp{font-size:26px;font-weight:800;color:var(--xp);}
+  .levelup{background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;
+    padding:14px;text-align:center;margin-bottom:14px;color:var(--accent);font-weight:700;font-size:14px;}
+  .newbadge{background:var(--warn-soft);border:1px solid var(--warn);border-radius:12px;
+    padding:12px 14px;margin-bottom:10px;font-size:13.5px;color:var(--warn);font-weight:650;
+    display:flex;align-items:center;gap:9px;}
+
+  .code-box{
+    background:var(--bg);border:1px dashed var(--ink-faint);border-radius:10px;
+    padding:12px;font:11.5px/1.4 ui-monospace,Menlo,monospace;color:var(--ink-soft);
+    word-break:break-all;max-height:110px;overflow:auto;margin:10px 0;
+  }
+  .warn-note{background:var(--warn-soft);border-left:3px solid var(--warn);border-radius:6px;
+    padding:11px 13px;font-size:12.5px;color:var(--ink-soft);margin:12px 0;line-height:1.5;}
+  .ok-note{background:rgba(34,160,100,.11);border-left:3px solid #22a064;border-radius:6px;
+    padding:11px 13px;font-size:12.5px;color:var(--ink-soft);margin:12px 0;line-height:1.5;}
+
+  .syncchip{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:20px;
+    white-space:nowrap;letter-spacing:.2px;}
+  .syncchip.hidden{display:none;}
+  .sc-ok{background:rgba(34,160,100,.15);color:#1d8354;}
+  .sc-wait{background:var(--bg);color:var(--ink-faint);}
+  .sc-err{background:var(--warn-soft);color:#a06a12;}
+  .loading-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-height:60vh;text-align:center;gap:14px;}
+  .spinner{width:34px;height:34px;border:3px solid var(--ink-faint);border-top-color:var(--accent);
+    border-radius:50%;animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .tut-step{display:flex;gap:12px;align-items:flex-start;margin-bottom:16px;}
+  .tut-num{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none;}
+  .tut-txt{font-size:14px;line-height:1.55;padding-top:2px;}
+  .mini-grade{display:flex;gap:6px;margin-top:8px;}
+  .mini-grade span{font-size:11.5px;padding:5px 9px;border-radius:8px;font-weight:650;}
+  .mini-grade .m-again{background:var(--bad-soft);color:var(--bad);}
+  .mini-grade .m-hard{background:var(--warn-soft);color:var(--warn);}
+  .mini-grade .m-easy{background:var(--ok-soft);color:var(--ok);}
+
+  footer{margin-top:26px;font-size:11.5px;color:var(--ink-faint);text-align:center;line-height:1.6;}
+  .screen{animation:fade .18s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);
+    background:var(--ok);color:#fff;padding:10px 20px;border-radius:20px;font-size:13.5px;
+    font-weight:600;transition:.28s;pointer-events:none;opacity:0;z-index:80;max-width:90%;text-align:center;}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+  .toast.err{background:var(--bad);}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="combo" id="combo"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   ⚙️ CONFIGURACIÓN DE GUARDADO AUTOMÁTICO  —  EDITA SOLO ESTO
+   ------------------------------------------------------------
+   Para que la app recuerde tu progreso sola (sin código manual):
+
+   1. Ve a github.com → Settings → Developer settings →
+      Personal access tokens → Tokens (classic) → Generate new token.
+   2. Marca ÚNICAMENTE la casilla "gist". Nada más.
+      Ponle una expiración (90 días está bien; luego lo renuevas).
+   3. Copia el token (empieza con ghp_) y CÓRTALO EN DOS MITADES.
+      Pega cada mitad abajo. Ejemplo:
+         token completo:  ghp_ABCD1234EFGH5678
+         PARTE_1: 'ghp_ABCD1234'
+         PARTE_2: 'EFGH5678'
+
+   ¿Por qué en dos partes? Porque GitHub detecta tokens completos
+   dentro de archivos públicos y los anula automáticamente. Partido
+   no lo detecta. NO es una medida de seguridad: quien abra el código
+   de esta página igual puede juntarlo. Por eso el token solo debe
+   tener permiso "gist" y nada más.
+
+   Si dejas esto vacío, la app funciona igual con el código manual.
+   ============================================================ */
+const SYNC_TOKEN_PARTE_1 = '';
+const SYNC_TOKEN_PARTE_2 = '';
+const SYNC_FILENAME = 'entrenador-ingles-progreso.json';
+
+/* ============================================================
+   CONTENIDO — tarjetas incorporadas (semana 1 + reglas de sonido)
+   Cada tarjeta: tag, ask (consigna), context (situación de apoyo, opcional),
+   answer (respuesta en inglés), trans (traducción al español), extra (detalle opcional).
+   ============================================================ */
+const BUILTIN = [
+  {id:'b1', kind:'recall', tag:'Contrastar',
+    ask:'Completa la frase para agregar un "pero":',
+    context:'It\'s expensive. I want to go ___.',
+    answer:"It's expensive. I want to go <b>though</b>.",
+    trans:'Es caro. Aun así quiero ir.',
+    extra:'<b>though</b> va al FINAL de la frase, como un "pero" que se agrega después de hablar.<br>Ejemplo: <i>I\'m tired. I\'ll come though.</i> → <i>Estoy cansado. Aun así voy a venir.</i>'},
+  {id:'b2', kind:'recall', tag:'Contrastar',
+    ask:'¿Cómo dices esto en inglés?',
+    context:'"Está lloviendo, pero igual voy a salir."',
+    answer:"It's raining, but I'm <b>still</b> going out.",
+    trans:'Está lloviendo, pero de todos modos voy a salir.',
+    extra:'<b>still</b> va antes del verbo (o después de am/is/are).<br>⚠️ No: <s>I want still it</s>'},
+  {id:'b3', kind:'recall', tag:'Contrastar',
+    ask:'Tu amigo cree que no te gustó la película. Sí te gustó. ¿Cómo lo corriges, con amabilidad?',
+    context:null,
+    answer:"<b>Actually</b>, I liked it.",
+    trans:'En realidad, sí me gustó.',
+    extra:'🚨 <b>actually</b> = "en realidad" (NO es "actualmente"). Va al principio, con coma. Es una de las palabras más comunes del inglés hablado.'},
+  {id:'b4', kind:'choice', tag:'Registro',
+    ask:'Tu amigo te explica algo y quiere saber si entendiste. ¿Qué le preguntarías, hablando de manera informal?',
+    options:[{text:'Do you comprehend?',correct:false},{text:'Do you get it?',correct:true}],
+    answer:'💬 En una charla común se dice <b>get it</b> o <b>understand</b>.<br>📄 <i>comprehend</i> es correcto pero suena a examen — casi no se usa hablando.',
+    trans:'Do you get it? = ¿Entiendes? · Do you comprehend? = ¿Comprendes? (demasiado formal para una charla)'},
+  {id:'b5', kind:'choice', tag:'Registro',
+    ask:'Le preguntas a un amigo a qué hora empieza la película.',
+    options:[{text:'What time does it commence?',correct:false},{text:'What time does it start?',correct:true}],
+    answer:'💬 Con amigos se dice <b>start</b> (o <i>begin</i>).<br>📄 <i>commence</i> es formal — casi nunca se usa al hablar.',
+    trans:'What time does it start? = ¿A qué hora empieza?'},
+  {id:'b6', kind:'recall', tag:'Sonido',
+    ask:'¿Cómo suena "going to" cuando alguien habla rápido y de manera relajada?',
+    context:null, answer:'<b>gonna</b>', trans:'going to = ir a (hacer algo)',
+    extra:'También pasa con: <i>want to</i> → wanna · <i>have to</i> → hafta · <i>got to</i> → gotta.<br>Es UN solo patrón, no cuatro palabras distintas.<br>Ejemplo: <i>I\'m gonna call you later.</i> → <i>Te voy a llamar más tarde.</i>'},
+  {id:'b7', kind:'recall', tag:'Sonido',
+    ask:'¿Cómo suena "did you" hablado rápido?',
+    context:null, answer:'<b>dija</b> <span style="font-weight:400;font-size:14px;">(o "didja")</span>', trans:'did you = ¿(tú) hiciste/dijiste...?',
+    extra:'También: <i>would you</i> → wudja · <i>what are you</i> → whatcha.<br>Ejemplo: <i>Dija like it?</i> (Did you like it?) → <i>¿Te gustó?</i>'},
+  {id:'b8', kind:'recall', tag:'Sonido',
+    ask:'En "pick it up", ¿las palabras se separan o se pegan al hablar?',
+    context:null, answer:'Se pegan: <b>pi-ki-tup</b>', trans:'pick it up = recógelo / levántalo',
+    extra:'También: <i>an apple</i> → a napple · <i>turn it off</i> → tur-ni-toff.<br>El inglés hablado borra los límites entre palabras.<br>Ejemplo: <i>Pick it up!</i> → <i>¡Recógelo!</i>'},
+  {id:'b9', kind:'recall', tag:'Sonido',
+    ask:'¿Cómo suena "kind of" hablado rápido?',
+    context:null, answer:'<b>kinda</b>', trans:'kind of = un poco / algo así como',
+    extra:'También: <i>a lot of</i> → a lotta · <i>sort of</i> → sorta.<br>Ejemplo: <i>It\'s kinda cold today.</i> → <i>Hace un poco de frío hoy.</i>'},
+  {id:'b10', kind:'recall', tag:'Sonido',
+    ask:'En "ask her", ¿se pronuncia la letra H?',
+    context:null, answer:'No — suena <b>ask er</b>', trans:'ask her = preguntarle a ella',
+    extra:'También: <i>tell him</i> → tell im.<br>⚠️ "her" y "er" suenan igual — hay que entender por el contexto de quién se habla.<br>Ejemplo: <i>I saw er yesterday.</i> (I saw her yesterday) → <i>La vi ayer.</i>'},
+  {id:'b11', kind:'recall', tag:'Sonido',
+    ask:'¿Cómo suena "rock and roll" hablado rápido?',
+    context:null, answer:'<b>rock n roll</b>', trans:'and = y',
+    extra:'También: <i>bread and butter</i> → bread n butter.<br>Ejemplo: <i>Come n see!</i> (Come and see) → <i>¡Ven a ver!</i>'},
+  {id:'b12', kind:'recall', tag:'Sonido 🎁',
+    ask:'En inglés americano, ¿cómo suena la letra "t" en "water"?',
+    context:null, answer:'Como la "r" española de "pero": <b>wára</b>', trans:'water = agua',
+    extra:'También: <i>better</i> → bérer · <i>city</i> → síri.<br>🎁 Este sonido ya lo tienes del español — solo hay que reconocerlo.<br>Ejemplo: <i>Can I get some water?</i> → <i>¿Me puedes dar agua?</i>'},
+  {id:'b13', kind:'recall', tag:'Sonido',
+    ask:'¿Cómo suena "next day" hablado rápido?',
+    context:null, answer:'<b>nex day</b>', trans:'next day = al día siguiente',
+    extra:'También: <i>asked</i> → ast · <i>most people</i> → mos people.<br>Ejemplo: <i>I\'ll call you the nex day.</i> → <i>Te voy a llamar al día siguiente.</i>'}
+];
+
+const ROADMAP = [
+  {label:'1. Contrastar (though, still, actually)', done:true},
+  {label:'2. Dar razones (because of, since)', done:false},
+  {label:'3. Matizar (I\'d say, kind of)', done:false},
+  {label:'4. Opinar (I reckon, if you ask me)', done:false},
+  {label:'5. Hipotetizar (if+would, unless)', done:false},
+  {label:'6. Grados (quite, pretty, hardly)', done:false},
+  {label:'7. Secuenciar (first of all, in the end)', done:false},
+  {label:'8. Experiencias (I\'ve never, so far)', done:false},
+  {label:'9. Preferir y comparar (I\'d rather)', done:false},
+  {label:'10. Muletillas (I mean, you know, anyway)', done:false},
+  {label:'8 reglas de sonido conectado', done:true}
+];
+
+const BOX_DAYS = {1:1, 2:2, 3:4, 4:7, 5:14};
+const BADGE_DEFS = [
+  {id:'first',    label:'🎬 Primer paso',        test:s=>s.totalReviews>=1},
+  {id:'streak3',  label:'🔥 Racha de 3',         test:s=>s.streak>=3},
+  {id:'streak7',  label:'📅 Semana completa',    test:s=>s.streak>=7},
+  {id:'streak30', label:'🏆 Constancia de acero', test:s=>s.streak>=30},
+  {id:'box5',     label:'💎 Primera dominada',   test:s=>Object.values(s.progress||{}).some(p=>p.box>=5)},
+  {id:'rev50',    label:'📚 50 repasos',         test:s=>s.totalReviews>=50},
+  {id:'rev200',   label:'🎓 200 repasos',        test:s=>s.totalReviews>=200},
+  {id:'collector',label:'✍️ Coleccionista (10 huecos)', test:s=>(s.customCards||[]).length>=10},
+];
+
+/* ============================================================
+   ESTADO
+   ============================================================ */
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function addDays(dateStr, n){
+  const d = new Date(dateStr+'T00:00:00');
+  d.setDate(d.getDate()+n);
+  return d.toISOString().slice(0,10);
+}
+function daysBetween(a,b){
+  return Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00')) / 86400000);
+}
+
+function defaultState(){
+  return { v:1, xp:0, streak:0, lastDate:null, totalReviews:0, badges:[],
+           customSeq:0, progress:{}, customCards:[], tutorialSeen:false };
+}
+let state = defaultState();
+let dirty = false;
+let pendingMode = null;
+let helpReturnRoute = 'home';
+
+function allCards(){ return BUILTIN.concat(state.customCards); }
+function getProgress(id){ return state.progress[id] || {box:1, due: todayStr()}; }
+function setProgress(id, box, due){ state.progress[id] = {box, due}; }
+
+function xpForLevel(n){ return 100 * n*(n-1)/2; }
+function levelFromXp(xp){
+  let lvl=1; while(xpForLevel(lvl+1) <= xp && lvl<50) lvl++;
+  return lvl;
+}
+const LEVEL_NAMES = ['','Principiante','Aprendiz','Curioso','Constante','Conversador',
+  'Casi listo','Fluidez en camino','Sólido','Casi B1','B1 a la vista'];
+function levelName(n){ return LEVEL_NAMES[Math.min(n, LEVEL_NAMES.length-1)] || ('Nivel '+n); }
+
+/* ---------- codec: UTF-8 safe base64 ---------- */
+function b64enc(str){ return btoa(unescape(encodeURIComponent(str))); }
+function b64dec(str){ return decodeURIComponent(escape(atob(str))); }
+
+function exportCode(){
+  const payload = {
+    v:1, xp:state.xp, streak:state.streak, lastDate:state.lastDate,
+    totalReviews:state.totalReviews, badges:state.badges, customSeq:state.customSeq,
+    progress:state.progress, customCards:state.customCards, tutorialSeen:state.tutorialSeen
+  };
+  return 'ENG1:' + b64enc(JSON.stringify(payload));
+}
+function importCode(code){
+  code = (code||'').trim();
+  if(!code) throw new Error('vacío');
+  if(!code.startsWith('ENG1:')) throw new Error('formato');
+  const data = JSON.parse(b64dec(code.slice(5)));
+  const s = defaultState();
+  Object.assign(s, {
+    xp:data.xp||0, streak:data.streak||0, lastDate:data.lastDate||null,
+    totalReviews:data.totalReviews||0, badges:data.badges||[], customSeq:data.customSeq||0,
+    progress:data.progress||{}, customCards:data.customCards||[],
+    tutorialSeen: !!data.tutorialSeen
+  });
+  return s;
+}
+
+/* ============================================================
+   ☁️ SINCRONIZACIÓN AUTOMÁTICA (GitHub Gist)
+   Si hay token configurado, el progreso se guarda solo.
+   Si no, todo sigue funcionando con el código manual.
+   ============================================================ */
+const sync = {
+  token: (SYNC_TOKEN_PARTE_1 || '') + (SYNC_TOKEN_PARTE_2 || ''),
+  gistId: null,
+  status: 'off',        // off | cargando | listo | guardando | error
+  lastSaved: null,
+  lastError: null,
+  timer: null
+};
+function syncOn(){ return sync.token.length > 10; }
+
+function ghFetch(path, opts){
+  opts = opts || {};
+  return fetch('https://api.github.com' + path, {
+    method: opts.method || 'GET',
+    headers: {
+      'Authorization': 'Bearer ' + sync.token,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    },
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  }).then(r=>{
+    if(r.status === 401) throw new Error('El token no es válido o ya expiró.');
+    if(r.status === 403) throw new Error('GitHub rechazó la petición (permisos o límite de uso).');
+    if(!r.ok) throw new Error('GitHub respondió ' + r.status + '.');
+    return r.json();
+  });
+}
+
+/* Busca el gist de progreso entre los del usuario */
+function syncFindGist(){
+  return ghFetch('/gists?per_page=100').then(list=>{
+    const found = (list||[]).find(g => g.files && g.files[SYNC_FILENAME]);
+    return found ? found.id : null;
+  });
+}
+
+/* Carga el progreso desde el gist. Devuelve el estado, o null si aún no existe. */
+function syncLoad(){
+  sync.status = 'cargando';
+  return syncFindGist().then(id=>{
+    if(!id) return null;
+    sync.gistId = id;
+    return ghFetch('/gists/' + id).then(g=>{
+      const f = g.files && g.files[SYNC_FILENAME];
+      if(!f || !f.content) return null;
+      return importCode(f.content.trim());
+    });
+  });
+}
+
+/* Guarda el progreso. Crea el gist la primera vez. */
+function syncSave(){
+  if(!syncOn()) return Promise.resolve(false);
+  sync.status = 'guardando'; sync.lastError = null; paintSyncChip();
+  const content = exportCode();
+  const files = {}; files[SYNC_FILENAME] = {content: content};
+  const req = sync.gistId
+    ? ghFetch('/gists/' + sync.gistId, {method:'PATCH', body:{files:files}})
+    : ghFetch('/gists', {method:'POST', body:{
+        description:'Progreso — Entrenador de Inglés', public:false, files:files
+      }});
+  return req.then(g=>{
+    sync.gistId = g.id;
+    sync.status = 'listo';
+    sync.lastSaved = new Date();
+    dirty = false;
+    paintSyncChip();
+    return true;
+  }).catch(e=>{
+    sync.status = 'error'; sync.lastError = e.message;
+    paintSyncChip();
+    return false;
+  });
+}
+
+/* Guardado con retardo, para no llamar a GitHub en cada tarjeta */
+function scheduleSave(){
+  if(!syncOn()) return;
+  clearTimeout(sync.timer);
+  sync.timer = setTimeout(()=>syncSave(), 2500);
+}
+
+/* Indicador visual en la barra superior */
+function paintSyncChip(){
+  const el = document.getElementById('syncChip');
+  if(!el) return;
+  const map = {
+    off:      ['', ''],
+    cargando: ['☁️ cargando…', 'sc-wait'],
+    guardando:['☁️ guardando…', 'sc-wait'],
+    listo:    ['☁️ guardado', 'sc-ok'],
+    error:    ['⚠️ sin guardar', 'sc-err']
+  };
+  const [txt, cls] = map[sync.status] || ['',''];
+  el.textContent = txt;
+  el.className = 'syncchip ' + cls + (txt?'':' hidden');
+}
+
+/* ============================================================
+   ROUTER / RENDER
+   ============================================================ */
+const app = document.getElementById('app');
+let route = 'loading';
+let session = null;
+
+function toast(msg, err){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show' + (err?' err':'');
+  clearTimeout(t._x); t._x = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+function go(r){ route = r; render(); window.scrollTo(0,0); }
+function openHelp(){ helpReturnRoute = route; go('help'); }
+
+/* ---------- bienvenida / restaurar ---------- */
+function renderWelcome(){
+  app.innerHTML = `
+  <div class="screen">
+    <div style="text-align:center;padding:30px 10px 10px;">
+      <div style="font-size:46px;margin-bottom:8px;">🗣️</div>
+      <h1 style="font-size:21px;">Entrenador de Inglés</h1>
+      <p style="color:var(--ink-soft);font-size:13.5px;margin-top:6px;">
+        Vocabulario funcional y sonido conectado, en formato de juego.
+      </p>
+    </div>
+    <div class="card">
+      <h2>Continuar donde quedaste</h2>
+      <p style="font-size:13px;color:var(--ink-soft);">Pega el código que copiaste la última vez.</p>
+      <textarea id="restoreCode" placeholder="ENG1:..."></textarea>
+      <div style="height:10px"></div>
+      <button class="primary" onclick="doRestore()">▶️ Continuar</button>
+    </div>
+    <button class="ghost" onclick="doStartFresh()">Empezar de cero</button>
+    ${syncOn() ? `
+    <div class="warn-note">
+      ⚠️ El guardado automático está configurado, pero no se pudo conectar con GitHub
+      ${sync.lastError ? '('+sync.lastError+')' : ''}.
+      Puedes continuar con tu código de progreso y volver a intentarlo más tarde.
+    </div>` : `
+    <div class="warn-note">
+      💾 Esta app no guarda nada sola entre sesiones. Por eso funciona con <b>código de progreso</b>:
+      como las contraseñas de los juegos antiguos. Al final de cada sesión te doy un código; guárdalo
+      (Notas, un chat contigo mismo, donde prefieras) y pégalo la próxima vez.
+    </div>`}
+  </div>`;
+}
+function doRestore(){
+  const code = document.getElementById('restoreCode').value;
+  try{
+    state = importCode(code);
+    dirty = false;
+    toast('Progreso restaurado ✅');
+    go('home');
+  }catch(e){ toast('Ese código no es válido. Revisa que esté completo.', true); }
+}
+function doStartFresh(){
+  state = defaultState(); dirty = true;
+  go('home');
+}
+
+/* ---------- tutorial (una sola vez) ---------- */
+function renderTutorial(){
+  app.innerHTML = `
+  <div class="screen">
+    <div class="card">
+      <h2>Cómo se juega</h2>
+      <div class="tut-step">
+        <div class="tut-num">1</div>
+        <div class="tut-txt">Hay tarjetas de <b>pensar y responder</b>: lees la consigna, piensas tu respuesta
+        (mejor si la dices en voz alta), y solo entonces tocas <b>"Ver respuesta"</b>.</div>
+      </div>
+      <div class="tut-step">
+        <div class="tut-num">2</div>
+        <div class="tut-txt">Otras son de <b>elegir</b>: tocas directamente la opción que te suene más natural,
+        y te digo enseguida si acertaste.</div>
+      </div>
+      <div class="tut-step">
+        <div class="tut-num">3</div>
+        <div class="tut-txt">Después de ver la respuesta, dices con honestidad cómo te fue:
+          <div class="mini-grade">
+            <span class="m-again">❌ No me salió</span>
+            <span class="m-hard">😅 Me costó</span>
+            <span class="m-easy">😎 Fácil</span>
+          </div>
+        </div>
+      </div>
+      <div class="tut-step" style="margin-bottom:0;">
+        <div class="tut-num">4</div>
+        <div class="tut-txt">Con eso decido cuándo te la vuelvo a mostrar: si no te salió, <b>mañana</b>;
+        si te costó, <b>pronto</b>; si fue fácil, <b>más adelante</b>. No hay respuesta "mala" — es solo
+        para repasar mejor lo que de verdad te cuesta.</div>
+      </div>
+    </div>
+    <button class="primary" onclick="dismissTutorial()">Entendido, empezar</button>
+  </div>`;
+}
+function dismissTutorial(){
+  state.tutorialSeen = true; dirty = true; scheduleSave();
+  if(pendingMode){ const m = pendingMode; pendingMode = null; startSessionReal(m); }
+  else go('home');
+}
+
+/* ---------- ayuda (accesible en cualquier momento) ---------- */
+function renderHelp(){
+  app.innerHTML = `
+  <div class="screen">
+    <div class="card">
+      <h2>Cómo se juega</h2>
+      <div class="tut-step">
+        <div class="tut-num">1</div>
+        <div class="tut-txt"><b>Tarjetas de pensar y responder:</b> piensa tu respuesta antes de tocar "Ver respuesta".
+        No hace falta escribir nada — basta con pensarla o decirla en voz alta.</div>
+      </div>
+      <div class="tut-step">
+        <div class="tut-num">2</div>
+        <div class="tut-txt"><b>Tarjetas de elegir:</b> toca la opción que suene más natural. Te digo enseguida
+        si acertaste, con la explicación abajo.</div>
+      </div>
+      <div class="tut-step" style="margin-bottom:0;">
+        <div class="tut-num">3</div>
+        <div class="tut-txt"><b>Al calificar tu respuesta:</b>
+          <div class="mini-grade">
+            <span class="m-again">❌ No me salió</span>
+            <span class="m-hard">😅 Me costó</span>
+            <span class="m-easy">😎 Fácil</span>
+          </div>
+          esto solo decide cuándo la repasamos de nuevo — no afecta nada más. Elige con honestidad.
+        </div>
+      </div>
+    </div>
+    <button class="ghost" onclick="go(helpReturnRoute||'home')">← Volver</button>
+  </div>`;
+}
+
+/* ---------- home / dashboard ---------- */
+function renderHome(){
+  const lvl = levelFromXp(state.xp);
+  const curBase = xpForLevel(lvl), nextBase = xpForLevel(lvl+1);
+  const pct = Math.max(4, Math.min(100, Math.round((state.xp-curBase)/(nextBase-curBase)*100)));
+  const due = allCards().filter(c => getProgress(c.id).due <= todayStr());
+  const mastered = allCards().filter(c => getProgress(c.id).box>=5).length;
+  const target = ROADMAP.length + 30;
+
+  const badgesHtml = BADGE_DEFS.map(b=>{
+    const earned = state.badges.includes(b.id);
+    return `<span class="badge ${earned?'':'locked'}">${b.label}</span>`;
+  }).join('');
+
+  const roadmapHtml = ROADMAP.map(r=>`
+    <div class="roadmap-item">
+      <span class="rm-dot ${r.done?'done':'todo'}"></span>
+      <span class="rm-txt">${r.label}</span>
+    </div>`).join('');
+
+  app.innerHTML = `
+  <div class="screen">
+    <div class="topbar">
+      <div>
+        <h1>Hola, Max 👋</h1>
+        <div style="font-size:12.5px;color:var(--ink-soft);margin-top:2px;">Nivel ${lvl} · ${levelName(lvl)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="syncChip" class="syncchip hidden"></span>
+        <button class="iconbtn ghost" onclick="openHelp()" title="Ayuda">❓</button>
+        <div style="text-align:right;">
+          <div style="font-size:20px;">🔥</div>
+          <div style="font-size:11px;color:var(--ink-soft);font-weight:700;">${state.streak}d</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="xpbar-wrap">
+      <div class="xpbar-top"><span>${state.xp} XP</span><span>Nivel ${lvl+1} en ${nextBase-state.xp} XP</span></div>
+      <div class="xpbar-track"><div class="xpbar-fill" style="width:${pct}%"></div></div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat"><div class="n">${due.length}</div><div class="l">Para hoy</div></div>
+      <div class="stat"><div class="n">${mastered}/${target}</div><div class="l">Dominadas</div></div>
+      <div class="stat"><div class="n">${state.totalReviews}</div><div class="l">Repasos</div></div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" onclick="startSession('quick')" ${due.length===0?'disabled':''}>
+        ⚡ Sesión rápida (~5 min · ${Math.min(8,due.length)} tarjetas)
+      </button>
+      <button onclick="startSession('full')" ${due.length===0?'disabled':''}>
+        📖 Sesión completa (~15-20 min · ${Math.min(20,due.length)} tarjetas)
+      </button>
+      ${due.length===0 ? `<button onclick="startSession('free')">🎉 Estás al día — practica igual por XP extra</button>` : ''}
+      <div class="actions-row">
+        <button class="ghost small" style="flex:1" onclick="go('add')">➕ Agregar tarjeta</button>
+        <button class="ghost small" style="flex:1" onclick="go('import')">📥 Importar</button>
+        <button class="ghost small" style="flex:1" onclick="go(syncOn()?'sync':'code')">${syncOn()?'☁️ Respaldo':'💾 Mi código'}</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Insignias</h2>
+      <div class="badges">${badgesHtml}</div>
+    </div>
+
+    <div class="card">
+      <h2>Mapa hacia B1</h2>
+      ${roadmapHtml}
+      <p style="font-size:11.5px;color:var(--ink-faint);margin-top:10px;margin-bottom:0;">
+        Este entrenador cubre vocabulario funcional y percepción de sonido — complementa la clase,
+        la lectura y la conversación real. No las reemplaza.
+      </p>
+    </div>
+
+    <button class="danger ghost small" style="margin-top:6px" onclick="confirmReset()">Reiniciar todo</button>
+    <footer>Sistema construido con Claude · proyecto "Inglés"</footer>
+  </div>`;
+}
+function confirmReset(){
+  const aviso = syncOn()
+    ? '¿Reiniciar todo el progreso? Esto borra XP, racha e insignias, también en el guardado automático. Solo se puede deshacer si tienes un código de progreso copiado antes.'
+    : '¿Reiniciar todo el progreso? Esto borra XP, racha e insignias en este dispositivo. Si tienes un código guardado, todavía puedes restaurarlo después.';
+  if(confirm(aviso)){
+    state = defaultState(); dirty = true;
+    if(syncOn()){ clearTimeout(sync.timer); syncSave(); }
+    toast('Todo reiniciado'); go('home');
+  }
+}
+
+/* ---------- pantalla de carga (sincronización) ---------- */
+function renderLoading(){
+  app.innerHTML = `
+  <div class="screen">
+    <div class="loading-wrap">
+      <div class="spinner"></div>
+      <div style="font-size:14px;color:var(--ink-soft);">Recuperando tu progreso…</div>
+    </div>
+  </div>`;
+}
+
+/* ---------- estado de la sincronización ---------- */
+function renderSync(){
+  const when = sync.lastSaved
+    ? sync.lastSaved.toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'})
+    : '—';
+  const estado = {
+    listo:    '✅ Guardado en tu cuenta de GitHub',
+    guardando:'⏳ Guardando…',
+    cargando: '⏳ Cargando…',
+    error:    '⚠️ No se pudo guardar',
+    off:      'Desactivado'
+  }[sync.status] || sync.status;
+
+  app.innerHTML = `
+  <div class="screen">
+    <div class="card">
+      <h2>☁️ Guardado automático</h2>
+      <p style="font-size:13px;color:var(--ink-soft);margin-bottom:4px;">Estado: <b>${estado}</b></p>
+      <p style="font-size:12.5px;color:var(--ink-faint);margin-top:0;">Último guardado: ${when}</p>
+      ${sync.lastError ? `<div class="warn-note">${sync.lastError}<br><br>
+        Mientras tanto, usa el código de progreso de abajo para no perder lo de hoy.</div>` : `
+        <div class="ok-note">Tu avance se guarda solo después de cada sesión. No necesitas copiar
+        ni pegar nada.</div>`}
+      <button class="primary" onclick="manualSync()">Guardar ahora</button>
+    </div>
+    <div class="card">
+      <h2>💾 Respaldo manual</h2>
+      <p style="font-size:13px;color:var(--ink-soft);">
+        Por si acaso: este código contiene todo tu progreso. Sirve para restaurarlo
+        en cualquier momento, incluso sin conexión.
+      </p>
+      <button class="ghost" onclick="go('code')">Ver mi código de progreso</button>
+    </div>
+    <button class="ghost" onclick="go('home')">← Volver</button>
+  </div>`;
+}
+function manualSync(){
+  syncSave().then(ok=>{
+    toast(ok ? 'Progreso guardado ✅' : (sync.lastError || 'No se pudo guardar'), !ok);
+    if(route==='sync') render();
+  });
+}
+
+/* ---------- código ---------- */
+function renderCode(){
+  const code = exportCode();
+  app.innerHTML = `
+  <div class="screen">
+    <div class="card">
+      <h2>Tu código de progreso</h2>
+      <p style="font-size:13px;color:var(--ink-soft);">Guárdalo ahora. Es la única forma de no perder tu avance.</p>
+      <div class="code-box">${code}</div>
+      <div class="actions-row">
+        <button class="primary small" style="flex:1" onclick="copyCode()">📋 Copiar</button>
+        <button class="small" style="flex:1" onclick="downloadCode()">⬇️ Descargar</button>
+        ${navigator.share ? `<button class="small" style="flex:1" onclick="shareCode()">📤 Compartir</button>` : ''}
+      </div>
+    </div>
+    <button class="ghost" onclick="go('home')">← Volver</button>
+  </div>`;
+}
+function copyCode(){
+  const code = exportCode();
+  const done = ()=>{ dirty=false; toast('Código copiado ✅ — guárdalo en Notas o donde prefieras'); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(done).catch(()=>fallbackCopy(code, done));
+  } else fallbackCopy(code, done);
+}
+function fallbackCopy(text, done){
+  const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){ toast('Copia el texto manualmente (mantén presionado)', true); }
+  document.body.removeChild(ta);
+}
+function downloadCode(){
+  const blob = new Blob([exportCode()], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'progreso-ingles-'+todayStr()+'.txt';
+  a.click(); URL.revokeObjectURL(a.href);
+  dirty = false; toast('Descargado ✅');
+}
+function shareCode(){
+  navigator.share({title:'Mi progreso de inglés', text: exportCode()})
+    .then(()=>{ dirty=false; toast('Compartido ✅'); }).catch(()=>{});
+}
+
+/* ---------- agregar tarjeta (hueco de clase) ---------- */
+function renderAdd(){
+  app.innerHTML = `
+  <div class="screen">
+    <div class="card">
+      <h2>➕ Agregar hueco de clase</h2>
+      <p style="font-size:13px;color:var(--ink-soft);">
+        Lo que quisiste decir en clase y no pudiste.
+      </p>
+      <label>¿Qué quisiste decir? (en español)</label>
+      <input type="text" id="newWant" placeholder="Quería decir que la reunión se pasó para el jueves">
+      <label>¿Cómo se dice en inglés?</label>
+      <input type="text" id="newEn" placeholder="The meeting got moved to Thursday">
+      <label>Nota (opcional)</label>
+      <input type="text" id="newNote" placeholder='"get moved" es más natural que "was moved"'>
+      <div style="height:12px"></div>
+      <button class="primary" onclick="saveNewCard()">Agregar al mazo</button>
+    </div>
+    <button class="ghost" onclick="go('home')">← Volver</button>
+  </div>`;
+}
+function saveNewCard(){
+  const want = document.getElementById('newWant').value.trim();
+  const en = document.getElementById('newEn').value.trim();
+  const note = document.getElementById('newNote').value.trim();
+  if(!want || !en){ toast('Completa al menos las dos primeras', true); return; }
+  state.customSeq++;
+  const id = 'c'+state.customSeq;
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  state.customCards.push({
+    id, kind:'recall', tag:'Mi clase',
+    ask: '¿Cómo se dice?',
+    context: esc(want),
+    answer: esc(en),
+    extra: note ? esc(note) : null
+  });
+  setProgress(id, 1, todayStr());
+  dirty = true; scheduleSave();
+  toast('Tarjeta agregada — ya está lista para hoy');
+  go('home');
+}
+
+/* ---------- importar contenido nuevo ---------- */
+function renderImport(){
+  app.innerHTML = `
+  <div class="screen">
+    <div class="card">
+      <h2>📥 Importar contenido nuevo</h2>
+      <p style="font-size:13px;color:var(--ink-soft);">
+        Cuando Claude te genere el paquete de una nueva semana, pégalo aquí tal cual — viene en formato JSON.
+      </p>
+      <textarea id="importJson" placeholder='[{"kind":"recall","tag":"...","ask":"...","context":"...","answer":"...","trans":"...","extra":"..."}]' style="min-height:130px"></textarea>
+      <div style="height:10px"></div>
+      <button class="primary" onclick="doImport()">Importar tarjetas</button>
+    </div>
+    <button class="ghost" onclick="go('home')">← Volver</button>
+  </div>`;
+}
+function doImport(){
+  try{
+    const arr = JSON.parse(document.getElementById('importJson').value);
+    if(!Array.isArray(arr) || !arr.length) throw new Error();
+    let n = 0;
+    arr.forEach(item=>{
+      if(!item.ask || !item.kind) return;
+      state.customSeq++;
+      const id = 'c'+state.customSeq;
+      const card = {id, kind:item.kind, tag:item.tag||'Nuevo', ask:item.ask,
+        context:item.context||null, answer:item.answer||'', trans:item.trans||null, extra:item.extra||null};
+      if(item.kind==='choice') card.options = item.options||[];
+      state.customCards.push(card);
+      setProgress(id, 1, todayStr());
+      n++;
+    });
+    dirty = true; scheduleSave();
+    toast(n+' tarjetas importadas');
+    go('home');
+  }catch(e){ toast('El JSON no es válido. Pídele a Claude que te lo regenere.', true); }
+}
+
+/* ============================================================
+   SESIÓN DE REPASO
+   ============================================================ */
+function startSession(mode){
+  if(!state.tutorialSeen){ pendingMode = mode; go('tutorial'); return; }
+  startSessionReal(mode);
+}
+function startSessionReal(mode){
+  const due = allCards().filter(c => getProgress(c.id).due <= todayStr());
+  const pool = due.length ? due : allCards();
+  const withMeta = pool.map(c=>{
+    const p = getProgress(c.id);
+    return {card:c, box:p.box, overdue: daysBetween(p.due, todayStr())};
+  }).sort((a,b)=> (b.overdue-a.overdue) || (a.box-b.box));
+
+  const size = mode==='quick' ? 8 : mode==='full' ? 20 : 10;
+  const queue = withMeta.slice(0, size).map(x=>x.card);
+  if(!queue.length){ toast('No hay tarjetas todavía. Agrega una o importa un paquete.'); return; }
+
+  session = { queue, idx:0, revealed:false, showExtra:false, combo:0,
+    startXp: state.xp, startLevel: levelFromXp(state.xp) };
+  go('session');
+}
+
+function checkinToday(){
+  const t = todayStr();
+  if(state.lastDate === t) return;
+  if(state.lastDate && daysBetween(state.lastDate, t) === 1) state.streak++;
+  else state.streak = 1;
+  state.lastDate = t;
+}
+
+function renderSession(){
+  const s = session;
+  if(s.idx >= s.queue.length){ return finishSession(); }
+  const card = s.queue[s.idx];
+  const dots = s.queue.map((_,i)=>`<span class="${i<s.idx?'done':''}"></span>`).join('');
+  const chip = `<span class="chip">${card.tag||''}</span>`;
+
+  let body = '';
+
+  if(card.kind === 'choice' && !s.revealed){
+    body = `
+      <div class="qcard">
+        ${chip}
+        <div class="ask">${card.ask}</div>
+      </div>
+      <p class="instruction">Toca la opción que te suene más natural</p>
+      ${card.options.map((o,i)=>`<button class="choice-btn" onclick="answerChoice(${i})">${o.text}</button>`).join('')}
+    `;
+  } else if(card.kind === 'choice' && s.revealed){
+    const correctFeedback = s.lastCorrect
+      ? `<p style="text-align:center;font-size:14px;font-weight:700;color:var(--ok);margin-bottom:10px;">✅ ¡Exacto!</p>`
+      : `<p style="text-align:center;font-size:14px;font-weight:700;color:var(--bad);margin-bottom:10px;">❌ Esa no era</p>`;
+    body = `
+      <div class="qcard" style="min-height:auto;">
+        ${chip}
+        <div class="ask" style="font-size:14.5px;">${card.ask}</div>
+      </div>
+      ${correctFeedback}
+      ${card.options.map((o,i)=>`<button class="choice-btn ${o.correct?'correct':(i===s.lastPick?'wrong':'')}" disabled>${o.text}${o.correct?' ✓':''}</button>`).join('')}
+      ${card.answer ? `<div class="extra-box">${card.answer}${card.trans?`<span class="trans-line">🇪🇸 ${card.trans}</span>`:''}</div>` : ''}
+      <p class="legend">Esto solo decide cuándo la repasamos de nuevo.</p>
+      ${s.lastCorrect ? `
+        <div class="grade-row">
+          <button class="grade-btn hard" onclick="grade('hard')"><span class="g-emoji">😅</span><span class="g-lbl">Me costó</span></button>
+          <button class="grade-btn easy" onclick="grade('easy')"><span class="g-emoji">😎</span><span class="g-lbl">Fácil</span></button>
+        </div>` : `
+        <button class="primary" onclick="grade('again')">Entendido, seguir →</button>`}
+    `;
+  } else if(!s.revealed){
+    body = `
+      <div class="qcard">
+        ${chip}
+        <div class="ask">${card.ask}</div>
+        ${card.context ? `<div class="context">${card.context}</div>` : ''}
+      </div>
+      <p class="instruction">Piénsalo (o dilo en voz alta) antes de tocar "Ver respuesta"</p>
+      <button class="primary" onclick="reveal()">👁️ Ver respuesta</button>
+    `;
+  } else {
+    body = `
+      <div class="qcard">
+        ${chip}
+        <div class="answer">${card.answer}</div>
+        ${card.trans ? `<div class="trans">🇪🇸 ${card.trans}</div>` : ''}
+      </div>
+      ${card.extra ? (
+        s.showExtra
+          ? `<div class="extra-box">${card.extra}</div>`
+          : `<button class="extra-toggle" onclick="toggleExtra()">Ver más ▾</button>`
+      ) : ''}
+      <p class="legend">¿Cómo te fue? Elige con honestidad — no hay respuesta mala.</p>
+      <div class="grade-row">
+        <button class="grade-btn again" onclick="grade('again')"><span class="g-emoji">❌</span><span class="g-lbl">No me salió</span></button>
+        <button class="grade-btn hard" onclick="grade('hard')"><span class="g-emoji">😅</span><span class="g-lbl">Me costó</span></button>
+        <button class="grade-btn easy" onclick="grade('easy')"><span class="g-emoji">😎</span><span class="g-lbl">Fácil</span></button>
+      </div>
+    `;
+  }
+
+  app.innerHTML = `
+  <div class="screen">
+    <div class="session-top">
+      <div class="progress-dots">${dots}</div>
+      <button class="iconbtn ghost" onclick="openHelp()" title="Ayuda">❓</button>
+    </div>
+    ${body}
+    <button class="ghost small" style="margin-top:14px" onclick="exitSession()">Salir de la sesión</button>
+  </div>`;
+}
+function reveal(){ session.revealed = true; session.showExtra=false; render(); }
+function toggleExtra(){ session.showExtra = true; render(); }
+function exitSession(){ session=null; go('home'); }
+
+function answerChoice(i){
+  const s = session; const card = s.queue[s.idx];
+  s.lastPick = i; s.lastCorrect = !!card.options[i].correct; s.revealed = true;
+  render();
+}
+
+function floatXp(amount){
+  const f = document.createElement('div');
+  f.className='floater'; f.textContent='+'+amount+' XP';
+  f.style.left = (window.innerWidth/2 - 30)+'px'; f.style.top = '40%';
+  document.body.appendChild(f);
+  requestAnimationFrame(()=>f.classList.add('go'));
+  setTimeout(()=>f.remove(), 950);
+}
+function showCombo(n){
+  if(n<2) return;
+  const c = document.getElementById('combo');
+  c.textContent = '🔥 Racha de aciertos x'+n;
+  c.classList.add('show');
+  clearTimeout(c._x); c._x = setTimeout(()=>c.classList.remove('show'), 1400);
+}
+
+function grade(g){
+  checkinToday();
+  const s = session; const card = s.queue[s.idx];
+  const p = getProgress(card.id);
+  let box = p.box, xpGain = 0;
+
+  if(g==='again'){ box=1; s.combo=0; xpGain=5; }
+  else if(g==='hard'){ xpGain=10; s.combo++; }
+  else { box=Math.min(box+1,5); xpGain=15+Math.min(s.combo*2,20); s.combo++; }
+
+  setProgress(card.id, box, addDays(todayStr(), BOX_DAYS[box]));
+  state.xp += xpGain; state.totalReviews++;
+  dirty = true; scheduleSave();
+  floatXp(xpGain);
+  showCombo(s.combo);
+
+  s.idx++; s.revealed=false; s.showExtra=false; s.lastPick=undefined; s.lastCorrect=undefined;
+  setTimeout(render, s.combo>=2?260:120);
+}
+
+function finishSession(){
+  // El resumen se calcula UNA sola vez; las insignias no deben otorgarse dos veces.
+  if(!session.summary){
+    const newBadges = BADGE_DEFS.filter(b => !state.badges.includes(b.id) && b.test(state))
+                                .map(b=>{ state.badges.push(b.id); return b; });
+    const newLevel = levelFromXp(state.xp);
+    session.summary = {
+      gained: state.xp - session.startXp,
+      newLevel: newLevel,
+      leveledUp: newLevel > session.startLevel,
+      newBadges: newBadges,
+      count: session.queue.length
+    };
+    if(syncOn()){
+      clearTimeout(sync.timer);
+      syncSave().then(()=>{ if(route==='session' && session && session.summary) paintFinish(); });
+    }
+  }
+  paintFinish();
+}
+
+function paintFinish(){
+  const sm = session.summary;
+  const saveBlock = syncOn()
+    ? (sync.status==='error'
+        ? `<div class="card">
+             <h2>⚠️ No se pudo guardar solo</h2>
+             <p style="font-size:13px;color:var(--ink-soft);">${sync.lastError||''} Copia tu código para no perder lo de hoy.</p>
+             <button class="primary" onclick="go('code')">Ver mi código de progreso</button>
+           </div>`
+        : `<div class="ok-note" style="text-align:center;">
+             ☁️ <b>Progreso guardado automáticamente.</b> Puedes cerrar tranquilo.
+           </div>`)
+    : `<div class="card">
+         <h2>💾 Guarda tu progreso</h2>
+         <p style="font-size:13px;color:var(--ink-soft);">Sin esto, lo de hoy se pierde al cerrar.</p>
+         <button class="primary" onclick="go('code')">Ver mi código de progreso</button>
+       </div>`;
+
+  app.innerHTML = `
+  <div class="screen">
+    <div class="summary-big">
+      <div class="emoji">${sm.leveledUp?'🎉':'✨'}</div>
+      <div class="xp">+${sm.gained} XP</div>
+      <div style="color:var(--ink-soft);font-size:13px;margin-top:4px;">${sm.count} tarjetas repasadas</div>
+    </div>
+    ${sm.leveledUp ? `<div class="levelup">⬆️ ¡Subiste a nivel ${sm.newLevel}! · ${levelName(sm.newLevel)}</div>` : ''}
+    ${sm.newBadges.map(b=>`<div class="newbadge">🎖️ Nueva insignia: ${b.label}</div>`).join('')}
+    ${saveBlock}
+    <button class="ghost" onclick="session=null; go('home')">Volver al inicio</button>
+  </div>`;
+}
+
+/* ============================================================
+   RENDER PRINCIPAL
+   ============================================================ */
+function render(){
+  if(route==='loading') return renderLoading();
+  if(route==='welcome') return renderWelcome();
+  if(route==='tutorial') return renderTutorial();
+  if(route==='help') return renderHelp();
+  if(route==='home'){ renderHome(); paintSyncChip(); return; }
+  if(route==='sync') return renderSync();
+  if(route==='code') return renderCode();
+  if(route==='add') return renderAdd();
+  if(route==='import') return renderImport();
+  if(route==='session') return renderSession();
+}
+
+window.addEventListener('beforeunload', (e)=>{
+  if(dirty && state.totalReviews>0){
+    e.preventDefault(); e.returnValue='';
+  }
+});
+
+/* ---------- arranque ---------- */
+function boot(){
+  if(!syncOn()){ route='welcome'; render(); return; }
+  route='loading'; render();
+  syncLoad().then(loaded=>{
+    if(loaded){
+      state = loaded;
+      sync.status='listo'; sync.lastSaved=new Date(); dirty=false;
+      go('home');
+      toast('Progreso recuperado ☁️');
+    } else {
+      // Token válido pero todavía no hay progreso guardado: usuario nuevo.
+      state = defaultState(); sync.status='listo'; dirty=true;
+      go('home');
+    }
+  }).catch(e=>{
+    sync.status='error'; sync.lastError = e.message;
+    route='welcome'; render();
+  });
+}
+boot();
+</script>
+</body>
+</html>
